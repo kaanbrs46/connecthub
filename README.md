@@ -1,40 +1,41 @@
 # ConnectHub
 
-A real-time, room-based chat application built with Node.js and browser Server-Sent Events (SSE). It demonstrates persistent messaging, streaming HTTP connections, presence and validation without any third-party runtime dependency.
+[![CI](https://github.com/kaanbrs46/connecthub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kaanbrs46/connecthub/actions/workflows/ci.yml)
 
-## Run locally
+[English introduction](INTRO.en.md) · [Türkçe tanıtım](INTRO.tr.md)
 
-Requires Node.js 22+. No npm install is needed.
+A room-based chat app with real-time messages, presence, and read counts.
 
-```bash
-npm start
-npm test
-```
+## Screenshot
 
-Open http://127.0.0.1:3000 in two tabs. Join with different display names, switch channels and send messages. Messages persist in `data/messages.json` and the latest 100 per room are shown. Up to 3,000 recent messages are retained across rooms.
+![ConnectHub chat room](docs/screenshot.png)
 
 ## Architecture
 
-Browser POST → Node HTTP server → message store (atomic JSON file replacement) → SSE broadcast to clients in the same room. The server sends history and presence when clients connect, and heartbeats every 20 seconds. The browser reconnects automatically using EventSource.
-
-| Endpoint | Function |
-|---|---|
-| GET `/api/rooms` | List channels |
-| GET `/api/messages?room=general` | Room history |
-| GET `/api/events?room=general&name=Alex` | SSE stream |
-| POST `/api/messages` | Send `{room, name, text}` |
-
-## Docker
-
-```bash
-docker build -t connecthub .
-docker run --rm -p 127.0.0.1:3000:3000 -v connecthub-data:/app/data connecthub
+```mermaid
+flowchart LR
+    Browser[Chat browser] -->|HTTP requests| Node[Node.js server]
+    Node -->|SSE updates| Browser
+    Node --> DB[(SQLite)]
+    Node --> Sessions[In-memory sessions]
 ```
 
-## Design decisions and limitations
+## Run locally
 
-SSE is one-way; HTTP POST handles client-to-server traffic. This is a local single-process demonstration, not a secure messaging service. Nicknames are not authenticated, and there is no read-receipt feature, access control, rate limiting or end-to-end encryption. JSON persistence is suitable only for a small demo.
+Use Node.js 22 or later. Run `npm start` and open http://127.0.0.1:3000. Create an account with a local test password of at least 10 characters. Open a private window and create a second account to try live delivery and read counts.
+
+For Docker, run `docker build -t connecthub .` and `docker run --rm -p 127.0.0.1:3000:3000 -v connecthub-data:/app/data connecthub`.
+
+## Design notes
+
+Messages, accounts, and read receipts are stored in SQLite. Existing `data/messages.json` is imported once on startup. Sessions are stored in memory, so restarting signs users out. Passwords use salted scrypt hashes. The browser sends messages over HTTP and receives messages, presence, and read receipts over Server-Sent Events. Read counts represent messages rendered in a visible chat window.
+
+The default listener binds to loopback. If placing the app behind an HTTPS proxy, set `CHAT_SECURE_COOKIE=1`.
 
 ## Tests
 
-Node's built-in test runner checks validation, channel isolation, persistence across restart and an actual HTTP/SSE message exchange.
+Run `npm test` for message isolation, persistence, authenticated HTTP and SSE delivery, and idempotent read receipts.
+
+## License
+
+[MIT](LICENSE)
