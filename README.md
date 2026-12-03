@@ -33,7 +33,7 @@ docker run --rm -p 127.0.0.1:3000:3000 -v connecthub-data:/app/data connecthub
 
 ## Design decisions and limitations
 
-SSE is one-way; HTTP POST handles client-to-server traffic. This is a local single-process demonstration, not a secure messaging service. Nicknames are not authenticated, and there is no read-receipt feature, access control, rate limiting or end-to-end encryption. JSON persistence is suitable only for a small demo. A production evolution would use WebSocket or Socket.IO, authenticated sessions, PostgreSQL or MongoDB and a Redis pub/sub adapter.
+SSE is one-way; HTTP POST handles client-to-server traffic. This is a local single-process demonstration, not a secure messaging service. Nicknames are not authenticated, and there is no read-receipt feature, access control, rate limiting or end-to-end encryption. JSON persistence is suitable only for a small demo.
 
 ## Tests
 
