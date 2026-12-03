@@ -11,3 +11,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - name: Build and smoke-test Docker image
+        run: |
+          docker build -t connecthub-test .
+          docker run -d --name connecthub-test -p 127.0.0.1:3000:3000 connecthub-test
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs connecthub-test || true
